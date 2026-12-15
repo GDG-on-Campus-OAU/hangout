@@ -41,10 +41,11 @@ export function PrivacyPolicy({ onNavigate }: PrivacyPolicyProps) {
             <div className="space-y-1.5">
               <h2 className="text-base sm:text-lg font-bold text-ink">What we collect</h2>
               <p>
-                We only collect the <strong>full name</strong> you enter and, if you choose to
-                appear on the public list, the <strong>compressed photo</strong> you upload for your
-                Hang Out 2026 attending card. We do not ask for your email, phone number, password,
-                or bank details on this site.
+                We only collect your <strong>full name</strong>, your <strong>email address</strong>{' '}
+                (kept strictly private so GDG on Campus OAU can send you Hang Out 2026 event updates),
+                and, if you choose to appear on the public list, the <strong>compressed photo</strong>{' '}
+                you upload for your attending card. We never show your email publicly and never ask
+                for passwords or bank details.
               </p>
             </div>
 

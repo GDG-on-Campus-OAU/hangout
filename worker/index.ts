@@ -35,6 +35,15 @@ function sanitizeName(raw: string): string {
   return raw.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim()
 }
 
+function sanitizeEmail(raw: string): string {
+  return raw.trim().toLowerCase()
+}
+
+function isValidEmail(email: string): boolean {
+  if (email.length < 5 || email.length > 120) return false
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)
+}
+
 function detectImageType(bytes: Uint8Array): 'image/webp' | 'image/jpeg' | 'image/png' | null {
   if (bytes.length < 12) return null
 
@@ -250,6 +259,7 @@ async function handleCreateAttendee(
   }
 
   const rawName = formData.get('name')
+  const rawEmail = formData.get('email')
   const fileEntry = formData.get('photo')
   const rawShowOnWall = formData.get('showOnWall')
   const showOnWall = rawShowOnWall !== 'false'
@@ -261,6 +271,15 @@ async function handleCreateAttendee(
   const name = sanitizeName(rawName)
   if (name.length < 2 || name.length > 60) {
     return jsonResponse({ error: 'Full name must be between 2 and 60 characters.' }, 400)
+  }
+
+  if (typeof rawEmail !== 'string') {
+    return jsonResponse({ error: 'Email address is required.' }, 400)
+  }
+
+  const email = sanitizeEmail(rawEmail)
+  if (!isValidEmail(email)) {
+    return jsonResponse({ error: 'Please enter a valid email address.' }, 400)
   }
 
   const newKeyId = crypto.randomUUID()
@@ -305,9 +324,9 @@ async function handleCreateAttendee(
   if (existing) {
     recordId = existing.id
     await env.DB.prepare(
-      "UPDATE attendees SET name = ?, avatar_key = ?, show_on_wall = ?, created_at = datetime('now') WHERE id = ?",
+      "UPDATE attendees SET name = ?, email = ?, avatar_key = ?, show_on_wall = ?, created_at = datetime('now') WHERE id = ?",
     )
-      .bind(name, avatarKey, wallFlag, existing.id)
+      .bind(name, email, avatarKey, wallFlag, existing.id)
       .run()
 
     if (existing.avatar_key && existing.avatar_key !== avatarKey) {
@@ -315,9 +334,9 @@ async function handleCreateAttendee(
     }
   } else {
     await env.DB.prepare(
-      'INSERT INTO attendees (id, name, avatar_key, show_on_wall) VALUES (?, ?, ?, ?)',
+      'INSERT INTO attendees (id, name, email, avatar_key, show_on_wall) VALUES (?, ?, ?, ?, ?)',
     )
-      .bind(recordId, name, avatarKey, wallFlag)
+      .bind(recordId, name, email, avatarKey, wallFlag)
       .run()
   }
 
