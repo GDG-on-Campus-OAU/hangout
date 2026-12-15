@@ -167,11 +167,13 @@ export async function fetchAttendees({
 
 export async function registerAttendee(
   name: string,
+  email: string,
   photoBlob: Blob,
   showOnWall = true,
 ): Promise<Attendee> {
   const formData = new FormData()
   formData.append('name', name)
+  formData.append('email', email)
   formData.append('showOnWall', showOnWall ? 'true' : 'false')
 
   if (showOnWall) {

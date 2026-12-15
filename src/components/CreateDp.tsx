@@ -5,8 +5,11 @@ import {
   ArrowLeft01Icon,
   CheckmarkCircle02Icon,
   Delete02Icon,
+  Download04Icon,
   ImageAdd01Icon,
+  Mail01Icon,
   UserIcon,
+  WhatsappIcon,
 } from '@hugeicons/core-free-icons'
 import flyerOverlay from '../assets/flyer-overlay.png'
 import { registerAttendee } from '../services/attendeesApi'
@@ -24,6 +27,14 @@ import {
 } from '../utils/imageValidation'
 import { ImageCropModal } from './ImageCropModal'
 
+const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/JfivaOLWHAXBhmQjDPVBGm?s=cl&p=i&iam=2'
+
+function isValidEmail(raw: string): boolean {
+  const email = raw.trim().toLowerCase()
+  if (email.length < 5 || email.length > 120) return false
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)
+}
+
 interface CreateDpProps {
   onNavigate: (path: string) => void
 }
@@ -37,6 +48,7 @@ const PHOTO_SLOT_STYLE = {
 
 export function CreateDp({ onNavigate }: CreateDpProps) {
   const [fullName, setFullName] = useState('')
+  const [email, setEmail] = useState('')
   const [rawImage, setRawImage] = useState<LoadedRawImage | null>(null)
   const [showCropModal, setShowCropModal] = useState(false)
   const [photo, setPhoto] = useState<ValidatedImage | null>(null)
@@ -60,6 +72,17 @@ export function CreateDp({ onNavigate }: CreateDpProps) {
       if (rawImage?.objectUrl) URL.revokeObjectURL(rawImage.objectUrl)
     }
   }, [rawImage])
+
+  const triggerDownload = (dataUrl: string, nameForFile: string) => {
+    const cleanSlug = sanitizeFullName(nameForFile)
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/(^-|-$)/g, '')
+    const link = document.createElement('a')
+    link.href = dataUrl
+    link.download = `gdgoau-hangout-2026-${cleanSlug || 'attending'}.png`
+    link.click()
+  }
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return
@@ -136,6 +159,7 @@ export function CreateDp({ onNavigate }: CreateDpProps) {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
     const cleanName = sanitizeFullName(fullName)
+    const cleanEmail = email.trim().toLowerCase()
 
     if (cleanName.length < 2) {
       setError('Please enter your full name.')
@@ -143,6 +167,10 @@ export function CreateDp({ onNavigate }: CreateDpProps) {
     }
     if (cleanName.length > 60) {
       setError('Please keep your name under 60 characters.')
+      return
+    }
+    if (!isValidEmail(cleanEmail)) {
+      setError('Please enter a valid email address so we can send you event updates.')
       return
     }
     if (!photo) {
@@ -153,13 +181,17 @@ export function CreateDp({ onNavigate }: CreateDpProps) {
     setError(null)
     setGenerating(true)
     try {
-      // 1. Render the exact 819x1024 flyer locally for instant PNG download
+      // 1. Render the exact 818x1024 flyer locally for instant PNG download
       const dataUrl = await renderFlyerComposite(photo.previewUrl, flyerOverlay)
       setGeneratedUrl(dataUrl)
 
-      // 2. Count attendee in D1 (and store photo in R2 only if they chose to appear on Who's Coming)
-      await registerAttendee(cleanName, photo.blob, showOnWall)
+      // 2. Register attendee (name + private email + photo if public)
+      await registerAttendee(cleanName, cleanEmail, photo.blob, showOnWall)
       setSavedToWall(true)
+
+      // 3. Auto-download their flyer and immediately open the WhatsApp group
+      triggerDownload(dataUrl, cleanName)
+      window.open(WHATSAPP_GROUP_URL, '_blank', 'noopener,noreferrer')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not generate your flyer.')
     } finally {
@@ -169,18 +201,16 @@ export function CreateDp({ onNavigate }: CreateDpProps) {
 
   const handleDownload = () => {
     if (!generatedUrl) return
-    const cleanSlug = sanitizeFullName(fullName)
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '')
-    const link = document.createElement('a')
-    link.href = generatedUrl
-    link.download = `gdgoau-hangout-2026-${cleanSlug || 'attending'}.png`
-    link.click()
+    triggerDownload(generatedUrl, fullName)
   }
 
   const cleanName = sanitizeFullName(fullName)
-  const canGenerate = cleanName.length >= 2 && Boolean(photo) && !processingPhoto && !generating
+  const canGenerate =
+    cleanName.length >= 2 &&
+    isValidEmail(email) &&
+    Boolean(photo) &&
+    !processingPhoto &&
+    !generating
 
   return (
     <section className="py-8 sm:py-12" aria-labelledby="create-dp-heading">
@@ -214,8 +244,8 @@ export function CreateDp({ onNavigate }: CreateDpProps) {
                 Create Your DP
               </h1>
               <p className="text-sm sm:text-base text-ink/75 font-medium">
-                Enter your full name and add your photo. If it does not fit the flyer frame, you can
-                crop it right away.
+                Enter your details and add your photo. Once generated, your flyer downloads and you
+                can jump straight into the Hang Out WhatsApp group.
               </p>
             </div>
 
@@ -243,6 +273,39 @@ export function CreateDp({ onNavigate }: CreateDpProps) {
                       if (error) setError(null)
                     }}
                     placeholder="e.g. Feranmi Oresajo"
+                    className="w-full bg-surface text-ink placeholder:text-ink/40 text-base font-medium pl-10 pr-4 py-3 border-2 border-ink shadow-brutal-sm focus:outline-none focus:bg-mint/25 transition-colors"
+                  />
+                </div>
+              </div>
+
+              {/* Email Input */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor="attendee-email" className="block text-sm font-bold text-ink">
+                    Email Address
+                  </label>
+                  <span className="text-[11px] sm:text-xs font-medium text-ink/60 whitespace-nowrap">
+                    Private · For event updates only
+                  </span>
+                </div>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink/55">
+                    <HugeiconsIcon icon={Mail01Icon} size={18} strokeWidth={2.25} />
+                  </span>
+                  <input
+                    id="attendee-email"
+                    type="email"
+                    required
+                    maxLength={120}
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value)
+                      setGeneratedUrl(null)
+                      setSavedToWall(false)
+                      if (error) setError(null)
+                    }}
+                    placeholder="e.g. you@example.com"
                     className="w-full bg-surface text-ink placeholder:text-ink/40 text-base font-medium pl-10 pr-4 py-3 border-2 border-ink shadow-brutal-sm focus:outline-none focus:bg-mint/25 transition-colors"
                   />
                 </div>
@@ -391,37 +454,49 @@ export function CreateDp({ onNavigate }: CreateDpProps) {
                 </div>
               )}
 
-              {/* Success Confirmation */}
+              {/* Success Confirmation + Immediate WhatsApp Group Join */}
               {savedToWall && (
-                <div className="flex items-start gap-2.5 bg-mint border-2 border-ink px-3.5 py-3 text-sm font-semibold text-ink">
-                  <HugeiconsIcon
-                    icon={CheckmarkCircle02Icon}
-                    size={18}
-                    strokeWidth={2.25}
-                    className="text-grass shrink-0 mt-0.5"
-                  />
-                  {showOnWall ? (
-                    <span>
-                      You&apos;re on the list, <strong>{cleanName}</strong>! Download your flyer
-                      below or check{' '}
-                      <a
-                        href="/attendees"
-                        onClick={(e) => {
-                          e.preventDefault()
-                          onNavigate('/attendees')
-                        }}
-                        className="underline decoration-2 underline-offset-2 font-bold text-blue"
-                      >
-                        Who&apos;s Coming
-                      </a>
-                      .
-                    </span>
-                  ) : (
-                    <span>
-                      Your flyer is ready, <strong>{cleanName}</strong>! You&apos;re counted in the
-                      turnout while staying hidden from the public list.
-                    </span>
-                  )}
+                <div className="bg-mint border-2 border-ink p-4 space-y-3 shadow-brutal-sm">
+                  <div className="flex items-start gap-2.5 text-sm font-semibold text-ink">
+                    <HugeiconsIcon
+                      icon={CheckmarkCircle02Icon}
+                      size={18}
+                      strokeWidth={2.25}
+                      className="text-grass shrink-0 mt-0.5"
+                    />
+                    {showOnWall ? (
+                      <span>
+                        You&apos;re in, <strong>{cleanName}</strong>! Join the WhatsApp group for
+                        live Hang Out updates or check{' '}
+                        <a
+                          href="/attendees"
+                          onClick={(e) => {
+                            e.preventDefault()
+                            onNavigate('/attendees')
+                          }}
+                          className="underline decoration-2 underline-offset-2 font-bold text-blue"
+                        >
+                          Who&apos;s Coming
+                        </a>
+                        .
+                      </span>
+                    ) : (
+                      <span>
+                        Your flyer is ready, <strong>{cleanName}</strong>! You&apos;re counted in
+                        the turnout while staying hidden from the public list.
+                      </span>
+                    )}
+                  </div>
+
+                  <a
+                    href={WHATSAPP_GROUP_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-2 bg-grass text-surface text-sm sm:text-base font-bold px-5 py-3 border-2 border-ink shadow-brutal-sm hover:bg-green-vivid transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+                  >
+                    <HugeiconsIcon icon={WhatsappIcon} size={20} strokeWidth={2.25} />
+                    <span>Join Hang Out WhatsApp Group</span>
+                  </a>
                 </div>
               )}
 
@@ -432,7 +507,7 @@ export function CreateDp({ onNavigate }: CreateDpProps) {
                   disabled={!canGenerate}
                   className="w-full inline-flex items-center justify-center gap-2 bg-grass text-surface text-base font-bold px-6 py-3.5 border-2 border-ink shadow-brutal hover:bg-green-vivid transition-all active:translate-x-[4px] active:translate-y-[4px] active:shadow-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-grass"
                 >
-                  <span>{generating ? 'Generating...' : 'Generate'}</span>
+                  <span>{generating ? 'Generating...' : 'Generate & Join WhatsApp Group'}</span>
                 </button>
 
                 {generatedUrl && (
@@ -441,6 +516,7 @@ export function CreateDp({ onNavigate }: CreateDpProps) {
                     onClick={handleDownload}
                     className="w-full inline-flex items-center justify-center gap-2 bg-yellow text-ink text-base font-bold px-6 py-3 border-2 border-ink shadow-brutal-sm hover:bg-amber hover:text-surface transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none cursor-pointer"
                   >
+                    <HugeiconsIcon icon={Download04Icon} size={18} strokeWidth={2.5} />
                     <span>Download Flyer (PNG)</span>
                   </button>
                 )}
@@ -467,7 +543,6 @@ export function CreateDp({ onNavigate }: CreateDpProps) {
           <div className="lg:col-span-5 flex justify-center">
             <div className="w-full max-w-[360px] border-2 border-ink shadow-brutal-lg bg-surface overflow-hidden">
               <div className="relative w-full aspect-[818/1024] bg-surface">
-                {/* User's photo placed directly inside the exact white window */}
                 <div style={PHOTO_SLOT_STYLE} className="absolute overflow-hidden bg-surface">
                   {photo ? (
                     <img
@@ -478,7 +553,6 @@ export function CreateDp({ onNavigate }: CreateDpProps) {
                   ) : null}
                 </div>
 
-                {/* Exact original flyer overlaid on top so green + and Touching Grass sit cleanly over the photo */}
                 <img
                   src={flyerOverlay}
                   alt="GDG OAU Hang Out 2026 Flyer Preview"
