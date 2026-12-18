@@ -27,7 +27,7 @@ interface Supporter {
 const SUPPORTERS: Supporter[] = [
   { name: 'Novac', url: 'https://www.novacpayment.com', logo: novacLogo },
   { name: 'Classfundz', url: 'https://classfundz.com', logo: classfundzLogo },
-  { name: 'Ile-Ife Run Club', logo: ileIfeRunClubLogo },
+  { name: 'Ile-Ife Run Club', url: 'https://forms.gle/HhXhfLwh4hqFipL59', logo: ileIfeRunClubLogo },
   { name: 'Buildrs HQ', logo: buildrsLogo },
   { name: 'AIESEC', url: 'https://aiesec.org', logo: aiesecLogo },
   { name: '19th Scents & More', logo: nineteenthScentsLogo },
