@@ -42,7 +42,7 @@ const SUPPORTERS: Supporter[] = [
   { name: 'Siti Fruities', url: 'https://sitifruities.com', logo: sitiFruitiesLogo },
   { name: 'Nigerian Red Cross', url: 'https://www.redcrossnigeria.org', logo: redCrossLogo },
   { name: 'VickyJay', logo: vickyjayLogo },
-  { name: 'QuickBite', logo: quickbiteLogo },
+  { name: 'QuickBite', url: 'https://quickbiteltd.org/', logo: quickbiteLogo },
   { name: 'Spectra Scents', logo: spectraScentsLogo },
   { name: 'WEMEUVE', logo: wemeuveLogo },
 ]
