@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
-  Globe02Icon,
   InstagramIcon,
   Linkedin01Icon,
   NewTwitterIcon,
@@ -11,14 +10,16 @@ import { CreateDp } from './components/CreateDp'
 import { Hero } from './components/Hero'
 import { Navbar } from './components/Navbar'
 import { PrivacyPolicy } from './components/PrivacyPolicy'
+import { Supporters } from './components/Supporters'
 import { WhosComing } from './components/WhosComing'
 
-type RoutePath = '/' | '/attendees' | '/create' | '/privacy'
+type RoutePath = '/' | '/attendees' | '/create' | '/privacy' | '/supporters'
 
 function normalizePath(pathname: string): RoutePath {
   if (pathname.startsWith('/attendees')) return '/attendees'
   if (pathname.startsWith('/create')) return '/create'
   if (pathname.startsWith('/privacy')) return '/privacy'
+  if (pathname.startsWith('/supporters')) return '/supporters'
   return '/'
 }
 
@@ -50,6 +51,7 @@ function App() {
         {path === '/attendees' && <WhosComing onNavigate={navigate} />}
         {path === '/create' && <CreateDp onNavigate={navigate} />}
         {path === '/privacy' && <PrivacyPolicy onNavigate={navigate} />}
+        {path === '/supporters' && <Supporters onNavigate={navigate} />}
         {path === '/' && <Hero onNavigate={navigate} />}
       </main>
 
@@ -57,18 +59,6 @@ function App() {
       <footer className="pt-2">
         <div className="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pb-5 flex justify-center">
           <div className="inline-flex flex-nowrap items-center justify-center gap-x-2.5 sm:gap-x-5 bg-surface border-2 border-ink shadow-brutal-sm px-3 sm:px-5 py-2 sm:py-2.5 text-[11px] sm:text-sm font-bold whitespace-nowrap max-w-full">
-            <a
-              href="https://gdgoau.com"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 sm:gap-2 hover:text-blue transition-colors"
-            >
-              <HugeiconsIcon icon={Globe02Icon} size={15} strokeWidth={2} className="shrink-0 sm:w-[18px] sm:h-[18px]" />
-              <span>gdgoau.com</span>
-            </a>
-
-            <span className="inline-block w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-ink/30 shrink-0" />
-
             <div className="inline-flex items-center gap-1.5 sm:gap-2.5">
               <a
                 href="https://instagram.com/GDGOAU"
@@ -97,7 +87,14 @@ function App() {
               >
                 <HugeiconsIcon icon={NewTwitterIcon} size={15} strokeWidth={2} className="sm:w-[18px] sm:h-[18px]" />
               </a>
-              <span>GDGOAU</span>
+              <a
+                href="https://gdgoau.com"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-blue transition-colors"
+              >
+                GDGOAU
+              </a>
             </div>
 
             <span className="inline-block w-1 h-1 sm:w-1.5 sm:h-1.5 rounded-full bg-ink/30 shrink-0" />

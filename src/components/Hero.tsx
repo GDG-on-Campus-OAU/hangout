@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { HugeiconsIcon } from '@hugeicons/react'
 import {
+  ArrowRight01Icon,
   Calendar03Icon,
   Camera01Icon,
   Location01Icon,
@@ -9,8 +10,9 @@ import {
 import flyerOverlay from '../assets/flyer-overlay.png'
 import { HangOut2026Badge } from './BrandShapes'
 
-// 19th December, 2026 at 10:00 AM WAT (UTC+1)
-const EVENT_TIMESTAMP = new Date('2026-12-19T10:00:00+01:00').getTime()
+// 19th December, 2026 at 6:40 AM WAT (UTC+1) — meetup time on the official flyer
+const EVENT_TIMESTAMP = new Date('2026-12-19T06:40:00+01:00').getTime()
+
 
 interface TimeLeft {
   days: number
@@ -58,15 +60,9 @@ export function Hero({ onNavigate }: HeroProps) {
           <div className="lg:col-span-7 space-y-5">
             {/* Eyebrow Badges */}
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <span className="inline-flex items-center bg-grass text-surface text-xs sm:text-sm font-bold px-3 sm:px-3.5 py-1 sm:py-1.5 border-2 border-ink shadow-brutal-sm -rotate-2">
-                Touching Grass
-              </span>
               <span className="inline-flex items-center gap-1.5 bg-surface text-ink text-xs sm:text-sm font-bold px-3 sm:px-3.5 py-1 sm:py-1.5 border-2 border-ink shadow-brutal-sm">
                 <HugeiconsIcon icon={Calendar03Icon} size={14} strokeWidth={2.25} />
                 19th December, 2026
-              </span>
-              <span className="inline-flex items-center bg-yellow text-ink text-xs sm:text-sm font-bold px-3 py-1 sm:py-1.5 border-2 border-ink shadow-brutal-sm">
-                With Ile-Ife Run Club
               </span>
             </div>
 
@@ -172,7 +168,7 @@ export function Hero({ onNavigate }: HeroProps) {
           </div>
 
           {/* Right Column: Official Updated Flyer Preview (with Ile-Ife Run Club) */}
-          <div className="lg:col-span-5 flex justify-center lg:justify-end">
+          <div className="lg:col-span-5 flex flex-col items-center lg:items-end gap-3">
             <a
               href="/create"
               onClick={(e) => {
@@ -189,6 +185,19 @@ export function Hero({ onNavigate }: HeroProps) {
                   className="w-full h-full block object-cover"
                 />
               </div>
+            </a>
+
+            {/* Supported By: opens the partners page */}
+            <a
+              href="/supporters"
+              onClick={(e) => {
+                e.preventDefault()
+                onNavigate('/supporters')
+              }}
+              className="w-full max-w-[350px] sm:max-w-[380px] inline-flex items-center justify-center gap-2 bg-surface text-ink text-sm font-bold px-4 py-2.5 border-2 border-ink shadow-brutal-sm hover:bg-yellow transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
+            >
+              <span>Supported by</span>
+              <HugeiconsIcon icon={ArrowRight01Icon} size={16} strokeWidth={2.5} />
             </a>
           </div>
         </div>
