@@ -7,6 +7,10 @@ import dsnLogo from '../assets/sponsors/dsn.png'
 import ileIfeRunClubLogo from '../assets/sponsors/ile-ife-run-club.png'
 import microsoftSaLogo from '../assets/sponsors/microsoft-student-ambassadors.png'
 import nineteenthScentsLogo from '../assets/sponsors/19th-scents.png'
+import quickbiteLogo from '../assets/sponsors/quickbite.png'
+import spectraScentsLogo from '../assets/sponsors/spectra-scents.png'
+import vickyjayLogo from '../assets/sponsors/vickyjay.png'
+import wemeuveLogo from '../assets/sponsors/wemeuve.png'
 import novacLogo from '../assets/sponsors/novac.png'
 import redCrossLogo from '../assets/sponsors/red-cross.png'
 import sheCodeAfricaLogo from '../assets/sponsors/she-code-africa.png'
@@ -23,7 +27,7 @@ interface Supporter {
 const SUPPORTERS: Supporter[] = [
   { name: 'Novac', url: 'https://www.novacpayment.com', logo: novacLogo },
   { name: 'Classfundz', url: 'https://classfundz.com', logo: classfundzLogo },
-  { name: 'Ile-Ife Run Club', logo: ileIfeRunClubLogo },
+  { name: 'Ile-Ife Run Club', url: 'https://forms.gle/HhXhfLwh4hqFipL59', logo: ileIfeRunClubLogo },
   { name: 'Buildrs HQ', logo: buildrsLogo },
   { name: 'AIESEC', url: 'https://aiesec.org', logo: aiesecLogo },
   { name: '19th Scents & More', logo: nineteenthScentsLogo },
@@ -37,6 +41,10 @@ const SUPPORTERS: Supporter[] = [
   { name: 'Tekcify', url: 'https://tekcify.com', logo: tekcifyLogo },
   { name: 'Siti Fruities', url: 'https://sitifruities.com', logo: sitiFruitiesLogo },
   { name: 'Nigerian Red Cross', url: 'https://www.redcrossnigeria.org', logo: redCrossLogo },
+  { name: 'VickyJay', logo: vickyjayLogo },
+  { name: 'QuickBite', url: 'https://quickbiteltd.org/', logo: quickbiteLogo },
+  { name: 'Spectra Scents', logo: spectraScentsLogo },
+  { name: 'WEMEUVE', logo: wemeuveLogo },
 ]
 
 const TILE =
